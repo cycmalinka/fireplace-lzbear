@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F0E4">
+<title>Fireplace | Lazy Bear</title>
+<link rel="icon" href="fireplace-maintenance-poster.png">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #F6F0E4; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+         font-family: Georgia, "Times New Roman", serif; }
+  .stage { flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; background: #F6F0E4; }
+  .foot { flex: 0 0 auto; padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); text-align: center; font-size: 14px; }
+  .foot a { color: #3f5a3a; text-decoration: none; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+  <!-- Default (no-JS) = maintenance / parts-ordered video, correct Oct 1 - Mar 31.
+       JS swaps to the seasonal video Apr 1 - Sep 30, America/New_York. -->
+  <div class="stage">
+  <video id="fp" autoplay muted loop playsinline webkit-playsinline preload="auto" controls
+         poster="fireplace-maintenance-poster.png"
+         aria-label="Fireplace Under Maintenance. Our gas fireplace is temporarily out of service. Replacement parts have been ordered, and it will be back in service soon. Thank you for your patience! - Lazy Bear">
+    <source src="fireplace-maintenance.mp4" type="video/mp4">
+    <img src="fireplace-maintenance-poster.png" alt="Fireplace Under Maintenance. Replacement parts have been ordered.">
+  </video>
+  </div>
+  <div class="foot"><a href="https://lzbear.com">lzbear.com</a></div>
+  <script>
+  (function () {
+    var SEASONAL = {
+      src: "fireplace-seasonal.mp4",
+      poster: "fireplace-seasonal-poster.png",
+      label: "Indoor Fireplace Seasonal Use. The fireplaces are for seasonal use only and will not be operational from April 1 thru October 1. Tampering with the fireplace will result in a $100.00 repair fee + any parts."
+    };
+    function nyMonthDay(now) {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric" })
+        .formatToParts(now || new Date());
+      var m = 0, d = 0;
+      parts.forEach(function (p) { if (p.type === "month") m = +p.value; if (p.type === "day") d = +p.value; });
+      return m * 100 + d;
+    }
+    function isSeasonal(now) {
+      var md = nyMonthDay(now);
+      return md >= 401 && md <= 930; // April 1 through September 30
+    }
+    window.lzFireplaceIsSeasonal = isSeasonal;
+    var v = document.getElementById("fp");
+    v.muted = true; // required for autoplay on iOS/Android
+    if (isSeasonal()) {
+      var s = v.querySelector("source");
+      s.src = SEASONAL.src;
+      v.poster = SEASONAL.poster;
+      v.setAttribute("aria-label", SEASONAL.label);
+      v.load();
+    }
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  })();
+  </script>
+</body>
+</html>
