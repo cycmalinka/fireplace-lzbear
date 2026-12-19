@@ -29,6 +29,8 @@ jobs:
           echo "976796a96a84118b76643917e3674c68  fireplace-seasonal-poster.png" | md5sum -c -
           ls -la
       - name: Publish decoded site to gh-pages branch
+        env:
+          GH_PUSH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           cd _site
@@ -38,4 +40,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Decoded fireplace site for GitHub Pages (from main ${GITHUB_SHA})"
-          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          git push -f "https://x-access-token:${GH_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
