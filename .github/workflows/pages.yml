@@ -1,0 +1,51 @@
+name: Assemble media and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode media
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cat parts/fireplace-maintenance.mp4.b64.part* | base64 -d > _site/fireplace-maintenance.mp4
+          cat parts/fireplace-seasonal.mp4.b64.part* | base64 -d > _site/fireplace-seasonal.mp4
+          base64 -d fireplace-maintenance-poster.png.b64 > _site/fireplace-maintenance-poster.png
+          base64 -d fireplace-seasonal-poster.png.b64 > _site/fireplace-seasonal-poster.png
+          cp index.html CNAME .nojekyll _site/
+          cd _site
+          echo "6aa4f216d17e00fe1b0064c50020004f  fireplace-maintenance.mp4" | md5sum -c -
+          echo "12990efcbea903361cfc2ab94cf589c5  fireplace-seasonal.mp4" | md5sum -c -
+          echo "aaea2c97d0b1362f4ba7e686f7397483  fireplace-maintenance-poster.png" | md5sum -c -
+          echo "976796a96a84118b76643917e3674c68  fireplace-seasonal-poster.png" | md5sum -c -
+          ls -la
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
